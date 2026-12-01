@@ -1,51 +1,73 @@
 
-# DevFlow System Architecture
+# DevFlow - System Architecture
 
-## Overview
+## Architecture Diagram
 
-DevFlow follows a microservices-based architecture.
+```mermaid
+flowchart TD
+    U[User] --> F[React Frontend]
 
-The frontend communicates with the API Gateway, which routes requests to independent backend services.
+    F --> G[API Gateway - Express :5000]
 
-## Services
+    G --> P[Project Service :5001]
+    G --> C[Codebase Processing Service :5002]
+    G --> A[AI / RAG Service :5003]
 
-### API Gateway
-- Main entry point
-- Request routing
-- Authentication handling
+    P --> DB[(MongoDB)]
 
-### Project Service
-- Project creation and management
-- Project metadata storage
-- MongoDB integration
+    C --> E[ZIP Extraction and Code Chunking]
+    E --> A
 
-### Codebase Service
-- Source code upload
-- ZIP extraction
-- File processing
-- Code chunk preparation
+    A --> Q[(Qdrant Vector Database)]
+    A --> EM[Embedding Model]
+    A --> L[Gemini LLM]
 
-### AI Service
-- Embedding generation
-- Semantic retrieval
-- RAG-based question answering
-- AI response generation
+    A --> G
+    G --> F
+    F --> U
+```
 
-## Data Flow
+## Component Responsibilities
 
-1. User creates a project.
-2. Project Service stores project information.
-3. User uploads a source code archive.
-4. Codebase Service extracts and processes files.
-5. AI Service generates embeddings and stores them in Qdrant.
-6. User asks a question about the codebase.
-7. Relevant code chunks are retrieved.
-8. The AI model generates a context-aware response.
+### 1. React Frontend
+- User dashboard
+- Project management interface
+- Codebase upload interface
+- AI question and answer interface
 
-## Planned Infrastructure
+### 2. API Gateway
+- Central entry point for API requests
+- Routes requests to appropriate services
+- CORS and security headers
+- Rate limiting
+- Request logging and error handling
 
-- MongoDB for application data
-- Qdrant for vector search
-- RabbitMQ for asynchronous communication
-- Redis for caching
-- Docker for containerization
+### 3. Project Service
+- Create, retrieve and delete projects
+- Manage project metadata
+- Store project information in MongoDB
+
+### 4. Codebase Processing Service
+- Accept ZIP uploads
+- Extract source files
+- Filter unnecessary files
+- Split source code into chunks
+
+### 5. AI / RAG Service
+- Generate embeddings
+- Retrieve relevant code chunks
+- Search Qdrant
+- Generate answers using Gemini
+- Return source references
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React |
+| Backend | Node.js, Express.js |
+| Gateway | Express, HTTP Proxy Middleware |
+| Database | MongoDB |
+| Vector Database | Qdrant |
+| AI Model | Gemini |
+| Embeddings | Embedding Model |
