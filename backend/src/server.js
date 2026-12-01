@@ -16,7 +16,13 @@ app.get("/", (req, res) => {
     status: "running",
   });
 });
-
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    service: "DevFlow API Gateway",
+    status: "healthy",
+    timestamp: new Date().toISOString(),
+  });
+});
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {

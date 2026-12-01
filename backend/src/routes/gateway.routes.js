@@ -1,3 +1,4 @@
+
 const express = require("express");
 const { createProxyMiddleware } = require("http-proxy-middleware");
 
@@ -7,7 +8,8 @@ const router = express.Router();
 router.use(
   "/projects",
   createProxyMiddleware({
-    target: "http://localhost:5001",
+    target:
+      process.env.PROJECT_SERVICE_URL || "http://localhost:5001",
     changeOrigin: true,
     pathRewrite: {
       "^/": "/api/projects/",
@@ -19,7 +21,8 @@ router.use(
 router.use(
   "/codebase",
   createProxyMiddleware({
-    target: "http://localhost:5002",
+    target:
+      process.env.CODEBASE_SERVICE_URL || "http://localhost:5002",
     changeOrigin: true,
   })
 );
@@ -28,7 +31,8 @@ router.use(
 router.use(
   "/ai",
   createProxyMiddleware({
-    target: "http://localhost:5003",
+    target:
+      process.env.AI_SERVICE_URL || "http://localhost:5003",
     changeOrigin: true,
   })
 );
