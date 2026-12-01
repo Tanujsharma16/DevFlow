@@ -1,16 +1,14 @@
-
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
-
-const healthRoutes = require("./routes/gateway/health.routes");
+const gatewayRoutes = require("./routes/gateway.routes");
+const connectDB = require("./config/db");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-
-app.use("/api", healthRoutes);
+app.use("/api", gatewayRoutes);
 
 app.get("/", (req, res) => {
   res.json({
@@ -21,6 +19,12 @@ app.get("/", (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`DevFlow API Gateway running on port ${PORT}`);
-});
+const startServer = async () => {
+  await connectDB();
+
+  app.listen(PORT, () => {
+    console.log(`DevFlow server running on port ${PORT}`);
+  });
+};
+
+startServer();
