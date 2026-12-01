@@ -1,25 +1,31 @@
 
-# DevFlow - System Architecture
+# DevFlow — System Architecture
 
-## Architecture Diagram
+## 1. Overview
+
+DevFlow is an AI-powered software engineering platform that helps developers manage projects, upload codebases, and understand their code using AI-powered question answering.
+
+The system follows a modular microservices architecture. The API Gateway acts as the single entry point for frontend requests and routes them to the appropriate backend service.
+
+## 2. Architecture Diagram
 
 ```mermaid
 flowchart TD
     U[User] --> F[React Frontend]
+    F --> G[API Gateway - Port 5000]
 
-    F --> G[API Gateway - Express :5000]
+    G --> P[Project Service - Port 5001]
+    G --> C[Codebase Processing Service - Port 5002]
+    G --> A[AI / RAG Service - Port 5003]
 
-    G --> P[Project Service :5001]
-    G --> C[Codebase Processing Service :5002]
-    G --> A[AI / RAG Service :5003]
+    P --> M[(MongoDB)]
 
-    P --> DB[(MongoDB)]
-
-    C --> E[ZIP Extraction and Code Chunking]
-    E --> A
+    C --> Z[ZIP Extraction]
+    Z --> CH[Code Chunking and Metadata]
+    CH --> A
 
     A --> Q[(Qdrant Vector Database)]
-    A --> EM[Embedding Model]
+    A --> E[Embedding Model]
     A --> L[Gemini LLM]
 
     A --> G
@@ -27,47 +33,56 @@ flowchart TD
     F --> U
 ```
 
-## Component Responsibilities
+## 3. Components
 
-### 1. React Frontend
-- User dashboard
-- Project management interface
-- Codebase upload interface
-- AI question and answer interface
+### React Frontend
+- Provides the user interface and project dashboard.
+- Communicates with the backend through the API Gateway.
 
-### 2. API Gateway
-- Central entry point for API requests
-- Routes requests to appropriate services
-- CORS and security headers
-- Rate limiting
-- Request logging and error handling
+### API Gateway
+- Runs on port 5000.
+- Provides a single entry point for backend APIs.
+- Routes requests to the appropriate microservice.
+- Handles CORS, security headers, request logging, rate limiting and proxy errors.
 
-### 3. Project Service
-- Create, retrieve and delete projects
-- Manage project metadata
-- Store project information in MongoDB
+### Project Service
+- Runs on port 5001.
+- Manages project creation, retrieval and deletion.
+- Stores project metadata in MongoDB.
 
-### 4. Codebase Processing Service
-- Accept ZIP uploads
-- Extract source files
-- Filter unnecessary files
-- Split source code into chunks
+### Codebase Processing Service
+- Runs on port 5002.
+- Accepts ZIP file uploads.
+- Extracts source files, filters files and generates code chunks with metadata.
 
-### 5. AI / RAG Service
-- Generate embeddings
-- Retrieve relevant code chunks
-- Search Qdrant
-- Generate answers using Gemini
-- Return source references
+### AI / RAG Service
+- Runs on port 5003.
+- Generates embeddings and performs semantic code retrieval.
+- Uses Qdrant for vector storage and Gemini for AI-generated answers.
+- Returns answers with relevant source references.
 
-## Technology Stack
+## 4. API Gateway Routing
 
-| Layer | Technology |
+| Public Gateway Route | Target Service |
 |---|---|
-| Frontend | React |
-| Backend | Node.js, Express.js |
-| Gateway | Express, HTTP Proxy Middleware |
-| Database | MongoDB |
-| Vector Database | Qdrant |
-| AI Model | Gemini |
-| Embeddings | Embedding Model |
+| `/api/projects/*` | Project Service — `localhost:5001` |
+| `/api/codebase/*` | Codebase Service — `localhost:5002` |
+| `/api/ai/*` | AI / RAG Service — `localhost:5003` |
+
+## 5. Environment Configuration
+
+Service URLs and server configuration are managed through environment variables.
+
+- `PORT`
+- `PROJECT_SERVICE_URL`
+- `CODEBASE_SERVICE_URL`
+- `AI_SERVICE_URL`
+- `CORS_ORIGIN`
+
+Refer to `backend/.env.example` for the configuration template.
+
+## 6. Integration Status
+
+This document describes the planned overall system architecture and the API Gateway implementation.
+
+The Gateway routing and basic proxy behavior have been tested using mock services. Integration with the actual frontend and microservices will be verified when their implementations are available.
