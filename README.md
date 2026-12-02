@@ -1,58 +1,113 @@
+
 # DevFlow
 
-AI-powered software engineering platform for project management, codebase understanding, documentation, bug identification, and development task planning.
+**AI-Powered Software Engineering Platform**
 
-## Project Overview
+DevFlow is a collaborative software engineering platform designed to help developers manage projects, upload codebases, and understand their code through AI-powered question answering.
 
-DevFlow combines software development workflows with AI-assisted code analysis and Retrieval-Augmented Generation (RAG).
+## Features
 
-The platform is designed using a microservices architecture with independent backend services communicating through REST APIs.
+- Project creation and management
+- Codebase ZIP upload and processing
+- Source-code chunking and metadata extraction
+- AI-powered codebase question answering
+- Semantic search using Retrieval-Augmented Generation (RAG)
+- Centralized API Gateway for backend services
 
-## Core Features
+## System Architecture
 
-- Project management
-- Source code and document upload
-- Codebase analysis
-- RAG-based code understanding
-- AI-assisted documentation
-- Bug identification
-- Development task planning
+The platform follows a microservices architecture.
 
-## Technology Stack
+| Component | Port | Responsibility |
+|---|---:|---|
+| React Frontend | 3000 / 5173 | User interface |
+| API Gateway | 5000 | Request routing and security |
+| Project Service | 5001 | Project management |
+| Codebase Service | 5002 | Codebase upload and processing |
+| AI / RAG Service | 5003 | Semantic retrieval and AI answers |
 
-- Frontend: React.js, Redux Toolkit
-- Backend: Node.js, Express.js
-- Database: MongoDB
-- Vector Database: Qdrant
-- AI: LangChain, LangGraph, Gemini
-- Messaging: RabbitMQ
-- Cache: Redis
-- Containerization: Docker, Docker Compose
+See [Architecture Documentation](docs/architecture.md) for details.
 
-## Team
+See [API Contracts](docs/api-contracts.md) for API specifications.
 
-DevFlow is developed collaboratively by a team of five members.
+## Backend Setup
 
-## Project Status
+### Prerequisites
 
-Initial development and architecture setup.
+- Node.js
+- npm
 
-## Repository Structure
+### Installation
+
+```bash
+cd backend
+npm install
+```
+
+### Environment Configuration
+
+Create a `.env` file inside the `backend` directory using `.env.example` as the template.
+
+Configure the following variables:
+
+```env
+PORT=5000
+PROJECT_SERVICE_URL=http://localhost:5001
+CODEBASE_SERVICE_URL=http://localhost:5002
+AI_SERVICE_URL=http://localhost:5003
+CORS_ORIGIN=http://localhost:3000,http://localhost:5173
+```
+
+### Start API Gateway
+
+```bash
+npm start
+```
+
+Gateway runs at:
+
+`http://localhost:5000`
+
+Health check:
+
+`http://localhost:5000/api/health`
+
+## API Gateway Routes
+
+| Method / Route | Destination |
+|---|---|
+| `/api/health` | Gateway health check |
+| `/api/projects/*` | Project Service |
+| `/api/codebase/*` | Codebase Processing Service |
+| `/api/ai/*` | AI / RAG Service |
+
+## Project Structure
 
 ```text
 DevFlow/
-├── frontend/
-├── services/
-│   ├── gateway/
-│   ├── project-service/
-│   ├── codebase-service/
-│   └── ai-service/
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   └── server.js
+│   ├── .env.example
+│   └── package.json
 ├── docs/
-└── docker-compose.yml
+│   ├── architecture.md
+│   └── api-contracts.md
+├── .gitignore
+└── README.md
 ```
 
-## Development Workflow
+## Team Responsibilities
 
-All team members work on separate feature branches.
+- **Tanuj Sharma:** Architecture, API Gateway and Integration
+- **Teesha Kulshrestha:** React Frontend
+- **Shreshth Gupta:** Project Service and MongoDB
+- **Shruti Pandey:** Codebase Processing Service
+- **Sumit Shukla:** AI and RAG Service
 
-Changes are submitted through pull requests and reviewed before merging into the main branch.
+## Project Status
+
+The API Gateway foundation, routing, middleware, configuration template, and initial documentation have been implemented. Integration with the actual frontend and microservices will be completed as those modules become available.

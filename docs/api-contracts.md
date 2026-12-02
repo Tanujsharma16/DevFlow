@@ -1,52 +1,26 @@
 
-# DevFlow API Contracts
+## 3. Codebase Processing Service
 
-## API Gateway
+Base Path: /api/codebase
 
-Base URL: http://localhost:5000
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/codebase/upload | Upload project ZIP |
+| GET | /api/codebase/:projectId/status | Get processing status |
 
-## Project Service
+### Upload Request
 
-### Create Project
-POST /api/projects
+Content-Type: multipart/form-data
 
-Request:
-{
-  "name": "Sample Project",
-  "description": "Project description"
-}
+Fields:
+- projectId: Project ID
+- file: ZIP file
 
-### List Projects
-GET /api/projects
+### Example AI Request
 
-### Get Project
-GET /api/projects/:projectId
-
-### Delete Project
-DELETE /api/projects/:projectId
-
-## Codebase Service
-
-### Upload Codebase
-POST /api/codebase/upload
-
-Request:
-- projectId
-- ZIP file
-
-## AI Service
-
-### Ask Question
 POST /api/ai/ask
 
-Request:
 {
-  "projectId": "project-id",
-  "question": "Explain the project architecture"
-}
-
-Response:
-{
-  "answer": "AI-generated response",
-  "sources": []
+  "projectId": "PROJECT_ID",
+  "question": "Explain the authentication module"
 }
