@@ -17,6 +17,29 @@ Base Path: `/api/projects`
 
 Gateway forwards all requests under `/api/projects` to the Project Service.
 
+### Update Project
+PATCH /api/projects/:projectId
+
+Request:
+{
+  "name": "DevFlow Updated",
+  "description": "Updated project description"
+}
+
+Response:
+{
+  "success": true,
+  "message": "Project updated successfully",
+  "data": {
+    "_id": "project-id",
+    "name": "DevFlow Updated",
+    "description": "Updated project description"
+  }
+}
+
+### Delete Project
+DELETE /api/projects/:projectId
+
 Service URL: `http://localhost:5001`
 
 > Project Service endpoints are not included in the reviewed ZIP. Add individual endpoint details when its API routes are available.
