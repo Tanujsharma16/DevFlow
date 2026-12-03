@@ -22,6 +22,28 @@ GET /api/projects
 ### Get Project
 GET /api/projects/:projectId
 
+
+### Update Project
+PATCH /api/projects/:projectId
+
+Request:
+{
+  "name": "DevFlow Updated",
+  "description": "Updated project description"
+}
+
+Response:
+{
+  "success": true,
+  "message": "Project updated successfully",
+  "data": {
+    "_id": "project-id",
+    "name": "DevFlow Updated",
+    "description": "Updated project description"
+  }
+}
+
+
 ### Delete Project
 DELETE /api/projects/:projectId
 
