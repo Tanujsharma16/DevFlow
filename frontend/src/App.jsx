@@ -51,8 +51,23 @@ function Workspace() {
     }
   })
 
+  // Load the user's display name from browser storage
+  const [userName, setUserName] = useState(() => {
+    return localStorage.getItem('devflow_user_name') || 'Developer'
+  })
+
   const [gatewayStatus, setGatewayStatus] = useState('Checking...')
   const location = useLocation()
+
+  // Save the user's display name
+  function handleSaveProfile(newName) {
+    const cleanName = newName.trim()
+
+    if (!cleanName) return
+
+    setUserName(cleanName)
+    localStorage.setItem('devflow_user_name', cleanName)
+  }
 
   useEffect(() => {
     fetch(API.health)
@@ -106,7 +121,9 @@ function Workspace() {
         </div>
 
         <div className="workspace-switcher">
-          <div className="workspace-avatar">T</div>
+          <div className="workspace-avatar">
+            {userName.charAt(0).toUpperCase()}
+          </div>
           <div className="workspace-copy">
             <span>Personal workspace</span>
             <small>Free workspace</small>
@@ -127,9 +144,11 @@ function Workspace() {
             >
               <span className="nav-icon">{item.icon}</span>
               {item.label}
+
               {item.label === 'Projects' && (
                 <span className="nav-count">{projects.length}</span>
               )}
+
               {item.label === 'AI Assistant' && (
                 <span className="nav-badge">AI</span>
               )}
@@ -147,9 +166,12 @@ function Workspace() {
           </div>
 
           <div className="profile">
-            <div className="profile-avatar">T</div>
+            <div className="profile-avatar">
+              {userName.charAt(0).toUpperCase()}
+            </div>
+
             <div className="profile-copy">
-              <strong>Teesha</strong>
+              <strong>{userName}</strong>
               <span>Developer</span>
             </div>
           </div>
@@ -168,7 +190,10 @@ function Workspace() {
             <span className="gateway-indicator">
               {gatewayStatus}
             </span>
-            <div className="top-avatar">T</div>
+
+            <div className="top-avatar">
+              {userName.charAt(0).toUpperCase()}
+            </div>
           </div>
         </header>
 
@@ -200,11 +225,25 @@ function Workspace() {
             />
 
             <Route path="/codebases" element={<Codebases />} />
-            <Route path="/ai-assistant" element={<AIAssistant />} />
-            <Route path="/reports" element={<AnalysisReports />} />
-            <Route path="/settings" element={<Settings />} />
 
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/ai-assistant" element={<AIAssistant />} />
+
+            <Route path="/reports" element={<AnalysisReports />} />
+
+            <Route
+              path="/settings"
+              element={
+                <Settings
+                  userName={userName}
+                  onSaveProfile={handleSaveProfile}
+                />
+              }
+            />
+
+            <Route
+              path="*"
+              element={<Navigate to="/dashboard" replace />}
+            />
           </Routes>
         </div>
       </main>

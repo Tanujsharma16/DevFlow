@@ -1,8 +1,8 @@
 
 import { useState } from 'react'
 
-function Settings() {
-    const [name, setName] = useState('Teesha')
+function Settings({ userName = 'Developer', onSaveProfile }) {
+    const [name, setName] = useState(userName)
     const [email, setEmail] = useState('')
     const [theme, setTheme] = useState('Light')
     const [notifications, setNotifications] = useState(true)
@@ -10,7 +10,14 @@ function Settings() {
 
     function handleSave(event) {
         event.preventDefault()
-        setNotice('Settings saved in this session.')
+
+        if (!name.trim()) {
+            setNotice('Please enter your name.')
+            return
+        }
+
+        onSaveProfile(name)
+        setNotice('Your profile name has been saved successfully.')
     }
 
     return (
@@ -26,7 +33,12 @@ function Settings() {
             {notice && (
                 <div className="notice">
                     {notice}
-                    <button onClick={() => setNotice('')}>×</button>
+                    <button
+                        type="button"
+                        onClick={() => setNotice('')}
+                    >
+                        ×
+                    </button>
                 </div>
             )}
 
@@ -39,11 +51,17 @@ function Settings() {
                 <p>Update your basic account details.</p>
 
                 <label style={{ display: 'block', marginTop: '24px' }}>
-                    Full name
+                    Display name
                     <input
-                        style={{ display: 'block', width: '100%', marginTop: '8px', padding: '12px' }}
+                        style={{
+                            display: 'block',
+                            width: '100%',
+                            marginTop: '8px',
+                            padding: '12px'
+                        }}
                         value={name}
                         onChange={(event) => setName(event.target.value)}
+                        required
                     />
                 </label>
 
@@ -51,21 +69,37 @@ function Settings() {
                     Email address
                     <input
                         type="email"
-                        style={{ display: 'block', width: '100%', marginTop: '8px', padding: '12px' }}
+                        style={{
+                            display: 'block',
+                            width: '100%',
+                            marginTop: '8px',
+                            padding: '12px'
+                        }}
                         placeholder="Enter your email"
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
                     />
                 </label>
 
-                <hr style={{ margin: '28px 0', border: 'none', borderTop: '1px solid #e5e7eb' }} />
+                <hr
+                    style={{
+                        margin: '28px 0',
+                        border: 'none',
+                        borderTop: '1px solid #e5e7eb'
+                    }}
+                />
 
                 <h2>Workspace preferences</h2>
 
                 <label style={{ display: 'block', marginTop: '20px' }}>
                     Theme
                     <select
-                        style={{ display: 'block', marginTop: '8px', padding: '12px', width: '100%' }}
+                        style={{
+                            display: 'block',
+                            marginTop: '8px',
+                            padding: '12px',
+                            width: '100%'
+                        }}
                         value={theme}
                         onChange={(event) => setTheme(event.target.value)}
                     >
@@ -74,11 +108,20 @@ function Settings() {
                     </select>
                 </label>
 
-                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '24px' }}>
+                <label
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        marginTop: '24px'
+                    }}
+                >
                     <input
                         type="checkbox"
                         checked={notifications}
-                        onChange={(event) => setNotifications(event.target.checked)}
+                        onChange={(event) =>
+                            setNotifications(event.target.checked)
+                        }
                     />
                     Enable notifications
                 </label>
