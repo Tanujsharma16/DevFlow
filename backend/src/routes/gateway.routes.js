@@ -1,18 +1,25 @@
 
 const express = require("express");
 const { createProxyMiddleware } = require("http-proxy-middleware");
+const healthRoutes = require("./gateway/health.routes");
 
 const router = express.Router();
+
+// Register the health endpoint
+router.use("/", healthRoutes);
+
 
 const createServiceProxy = (serviceName, target, apiPrefix) => {
   return createProxyMiddleware({
     target,
     changeOrigin: true,
 
-    // Forward requests to a consistent internal API path
+    // Timeout settings
+    proxyTimeout: 30000,
+    timeout: 35000,
+
     pathRewrite: (path) => `${apiPrefix}${path}`,
 
-    // Handle service unavailable / connection errors
     on: {
       error: (err, req, res) => {
         console.error(
@@ -20,24 +27,31 @@ const createServiceProxy = (serviceName, target, apiPrefix) => {
           err.message
         );
 
-        if (!res.headersSent) {
-          res.statusCode = 502;
-          res.setHeader("Content-Type", "application/json");
+        if (res.headersSent || res.writableEnded) {
+          return;
         }
 
-        if (!res.writableEnded) {
-          res.end(
-            JSON.stringify({
-              success: false,
-              message: `${serviceName} service is currently unavailable`,
-              timestamp: new Date().toISOString(),
-            })
-          );
-        }
+        const isTimeout =
+          err.code === "ETIMEDOUT" ||
+          err.code === "ESOCKETTIMEDOUT";
+
+        res.statusCode = isTimeout ? 504 : 502;
+        res.setHeader("Content-Type", "application/json");
+
+        res.end(
+          JSON.stringify({
+            success: false,
+            message: isTimeout
+              ? `${serviceName} service request timed out`
+              : `${serviceName} service is currently unavailable`,
+            timestamp: new Date().toISOString(),
+          })
+        );
       },
     },
   });
 };
+
 
 // Project Service
 router.use(
@@ -49,7 +63,7 @@ router.use(
   )
 );
 
-// Codebase Processing Service
+// Codebase Service
 router.use(
   "/codebase",
   createServiceProxy(
@@ -70,3 +84,4 @@ router.use(
 );
 
 module.exports = router;
+
